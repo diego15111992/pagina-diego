@@ -1,3 +1,4 @@
+import { falhaInicial } from "./diagnostico.js";
 import { imagens, referencia } from "./imagens.js";
 import express from "express";
 import helmet from "helmet";
@@ -65,14 +66,15 @@ export async function criar(env) {
   };
   const prod = env.NODE_ENV === "production";
   if (prod && !env.STUDIO_DATABASE_URL)
-    throw Error("Configure STUDIO_DATABASE_URL do Studio.");
+    falhaInicial("S01", "Configure STUDIO_DATABASE_URL do Studio.");
+  if (prod && !/^postgres(ql)?:\/\//i.test(env.STUDIO_DATABASE_URL)) falhaInicial("S02");
   if (
     prod &&
     !["require", "verify-ca", "verify-full"].includes(
       new URL(env.STUDIO_DATABASE_URL).searchParams.get("sslmode"),
     )
   )
-    throw Error("Exija TLS na conexão do Studio.");
+    falhaInicial("S03","Exija TLS na conexão do Studio.");
   const db = env.STUDIO_DATABASE_URL
     ? new pg.Pool({
         connectionString: env.STUDIO_DATABASE_URL,
@@ -116,7 +118,9 @@ export async function criar(env) {
         ),
       ],
     );
-    if (env.ADMIN_EMAIL && env.ADMIN_SENHA)
+    if (env.ADMIN_EMAIL && env.ADMIN_SENHA) {
+      if (!email.safeParse(env.ADMIN_EMAIL).success) falhaInicial("S09");
+      if (!senha.safeParse(env.ADMIN_SENHA).success) falhaInicial("S10");
       await q(
         "INSERT INTO studio_usuarios(nome,email,senha,admin) VALUES('Diego',$1,$2,true) ON CONFLICT(email) DO NOTHING",
         [
@@ -124,11 +128,12 @@ export async function criar(env) {
           await proteger(senha.parse(env.ADMIN_SENHA)),
         ],
       );
+    }
     if (
       prod &&
       !(await q("SELECT id FROM studio_usuarios WHERE admin LIMIT 1")).length
     )
-      throw Error("Crie o administrador do Studio antes de publicar.");
+      falhaInicial(env.ADMIN_EMAIL && env.ADMIN_SENHA ? "S11" : "S08");
   } catch (e) {
     await (env.STUDIO_DATABASE_URL ? db.end() : db.close()).catch(() => {});
     throw e;

@@ -1,5 +1,9 @@
 # Histórico do Studio
 
+## 24/12/2026 · Diagnóstico do erro 503
+
+- QA17. Identificar falhas de inicialização com códigos S01 a S11 e S99. Registrar apenas a causa padronizada no servidor. Três testes de publicação passaram, incluindo sigilo e recomeço após falha.
+
 ## 24/12/2026 · Compatibilidade da implantação
 
 - Aceitar URL_DO_BANCO_DE_DADOS e parâmetros S3 do Neon com prefixo AWS_. Preservar a prioridade das variáveis do Studio e a exigência de TLS. Testes de publicação e mídia.

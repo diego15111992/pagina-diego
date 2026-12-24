@@ -1,5 +1,6 @@
 import { criar } from "../backend/server.js";
 
+import { diagnosticar } from "../backend/diagnostico.js";
 let inicio;
 export default async function handler(req, res) {
   const destino = new URL(req.url, "http://localhost");
@@ -15,10 +16,18 @@ export default async function handler(req, res) {
     });
     const { app } = await inicio;
     return app(req, res);
-  } catch {
+  } catch (e) {
+    const { codigo, causa } = diagnosticar(e);
+    console.error("Studio", codigo, causa);
     res.setHeader("Cache-Control", "no-store");
     return res
       .status(503)
-      .json({ erro: "Serviço temporariamente indisponível. Tente novamente." });
+      .json({
+        codigo,
+        erro:
+          "Serviço temporariamente indisponível. Tente novamente. (" +
+          codigo +
+          ")",
+      });
   }
 }
