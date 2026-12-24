@@ -1,0 +1,16 @@
+# Histórico do Studio
+
+## 24/12/2026 · Edição 002
+
+- QA01 a QA08. Retomada do formulário após queda, proteção de reenvio na mesma janela, trilha administrativa de alterações e recuperação após perda da confirmação.
+- QA09 a QA14. SQL repetível, transação única para dados e auditoria, isolamento por operador, controle de concorrência, validação de estorno e de prazo do projeto.
+- QA15 a QA18. Upload assinado direto ao Cloudinary em partes de 6 MiB, tratamento de respostas inválidas, adaptação à Vercel e validação de conexão com TLS. Removido o antigo envio binário pela função.
+- A regressão de escopo da função de inserção detectada na suíte foi corrigida. Dez testes e subtestes locais aprovados. Consulte [auditoria](docs/AUDITORIA.md) e [publicação](docs/PUBLICACAO.md) para evidências e pendências externas.
+
+## 24/12/2026 · Edição 001
+
+- Aplicação independente com React, Node, Express, PostgreSQL e mídia no Cloudinary. Escolha de banco local explícita por ambiente e conexão exclusiva STUDIO_DATABASE_URL. Catálogo baseado na imagem recebida. Preços, portfólio e formas de recebimento aguardam configuração.
+- Cliente e administração com escopos separados. Orçamentos e cotações, resposta pelo contato cadastrado, andamento, identidade, publicação de mídia e manuais por perfil.
+- Projeto e parcelas criados pela mesma instrução SQL. Valores em centavos, entrada configurável inicialmente em 50%, saldo na entrega. Baixas parciais e estornos controlam a versão do registro. Contas pessoais não integram a resposta ao cliente.
+- Ensaios automatizados com Chrome, cliente em 390 px e gestão em 1440 px, conferência de largura também em 320, 768 e 1024 px. Cadastro administrativo e público, contato, aprovação, centavo ímpar, baixa concorrente, estorno, filtros de acesso, rascunho e publicação de serviço, ajuda, encerramento de sessão e envio simulado de imagem e vídeo. Corrigidos o início assíncrono do servidor de teste e o bloqueio indevido de upload pelo validador de JSON.
+- Pendências externas para homologação incluem Neon, Cloudinary real, envio manual pelo aplicativo de contato e avaliação com participantes humanos.

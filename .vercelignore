@@ -1,0 +1,9 @@
+.env*
+.dados
+.git
+test-results
+node_modules
+docs
+tests
+*.zip
+*.log
