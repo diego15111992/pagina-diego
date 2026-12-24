@@ -3,11 +3,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { criar } from "../backend/server.js";
-test("Publicação de imagem e vídeo com Cloudinary simulado", async (t) => {
+test("Publicação de imagem e vídeo com Neon e Cloudinary simulados", async (t) => {
   const email = "admin@example.test",
     senha = randomUUID();
   const { app, fechar } = await criar({
     MEMORIA: true,
+    NEON_STORAGE_ENDPOINT:
+      "https://br-teste.storage.c-1.us-east-2.aws.neon.tech",
+    NEON_STORAGE_REGION: "us-east-2",
+    NEON_STORAGE_BUCKET: "studio-teste",
+    NEON_STORAGE_ACCESS_KEY_ID: "teste",
+    NEON_STORAGE_SECRET_ACCESS_KEY: senha,
     ADMIN_EMAIL: email,
     ADMIN_SENHA: senha,
     CLOUDINARY_CLOUD_NAME: "teste",
@@ -35,10 +41,24 @@ test("Publicação de imagem e vídeo com Cloudinary simulado", async (t) => {
     const arquivo = randomUUID();
     const public_id = "studio/" + arquivo;
     const midia =
-      "https://res.cloudinary.com/teste/" + tipo + "/upload/" + public_id;
+      tipo === "image"
+        ? "/api/imagem?arquivo=" + arquivo + ".png"
+        : "https://res.cloudinary.com/teste/" + tipo + "/upload/" + public_id;
     const espiao = t.mock.method(globalThis, "fetch", async (destino, op) => {
       if (destino === "/api/assinatura")
         return post("assinatura", JSON.parse(op.body));
+      if (tipo === "image") {
+        const url = new URL(destino);
+        assert.equal(url.pathname, "/studio-teste/studio/" + arquivo + ".png");
+        assert.equal(op.method, "PUT");
+        assert.equal(url.searchParams.get("X-Amz-Expires"), "600");
+        assert.ok(!destino.includes(senha));
+        assert.match(
+          url.searchParams.get("X-Amz-SignedHeaders"),
+          /content-type/,
+        );
+        return new Response(null, { status: 200 });
+      }
       assert.equal(
         destino,
         "https://api.cloudinary.com/v1_1/teste/" + tipo + "/upload",
@@ -57,6 +77,14 @@ test("Publicação de imagem e vídeo com Cloudinary simulado", async (t) => {
     });
     assert.equal(await transferir({ arquivo, f, inicio: 0 }, () => {}), midia);
     espiao.mock.restore();
+    if (tipo === "image") {
+      const img = url + "imagem?arquivo=" + arquivo + ".png";
+      assert.equal((await enviar(img, { redirect: "manual" })).status, 404);
+      assert.equal(
+        (await enviar(img, { redirect: "manual", headers: { cookie } })).status,
+        302,
+      );
+    }
     assert.equal(
       (
         await post("portfolio", {
@@ -70,5 +98,36 @@ test("Publicação de imagem e vídeo com Cloudinary simulado", async (t) => {
     );
   }
   const publico = await (await enviar(url + "dados")).json();
+  const foto = publico.itens.find((i) => i.dados.midia?.startsWith("/api/"));
+  const src = url + foto.dados.midia.slice(5);
+  const r = await enviar(src, { redirect: "manual" });
+  assert.equal(r.status, 302);
+  assert.equal(
+    new URL(r.headers.get("location")).searchParams.get("X-Amz-Expires"),
+    "300",
+  );
+  assert.equal(
+    (
+      await post("portfolio", {
+        id: foto.id,
+        versao: foto.versao,
+        ...foto.dados,
+        ativo: false,
+      })
+    ).status,
+    200,
+  );
+  assert.equal((await enviar(src, { redirect: "manual" })).status, 404);
+  assert.equal(
+    (
+      await post("assinatura", {
+        tipo: "image",
+        arquivo: randomUUID(),
+        formato: "image/svg+xml",
+        tamanho: 10,
+      })
+    ).status,
+    400,
+  );
   assert.equal(publico.itens.filter((i) => i.tipo === "portfolio").length, 2);
 });

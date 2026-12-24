@@ -1,4 +1,4 @@
-# Auditoria de validação · Studio 002
+# Auditoria de validação · Studio 003
 
 **24/12/2026 · Aprovação local. A publicação continua pendente de homologação externa.**
 
@@ -23,7 +23,7 @@ O comando `npm test` recompilou a aplicação e executou 10 testes e subtestes, 
 | QA13 | Repetir baixa após perda de resposta. Manter histórico único. Impedir estorno sem pagamento | tests/resiliencia.js |
 | QA14 | Enviar e-mails simultâneos com caixa diferente. Permitir um cadastro. Invalidar sessão no logout | tests/resiliencia.js |
 | QA15 | Simular vídeo de 7 MiB. Interromper após 6 MiB e repetir somente a última parte. Simular 400, 429, 503 e URL divergente | tests/resiliencia.js |
-| QA16 | Assinar e publicar imagem e vídeo com resposta simulada. O segredo não sai do servidor | tests/midia.js e tests/resiliencia.js |
+| QA16 | Assinar e publicar imagem no Neon e vídeo no Cloudinary com resposta simulada. Verificar prévia privada, publicação e ocultação. O segredo não sai do servidor | tests/midia.js e tests/resiliencia.js |
 | QA17 | Impedir produção sem conexão ou sem TLS. Retornar 503 sem detalhes de configuração. Repetir inicialização | tests/publicacao.js |
 | QA18 | Simular queda durante COMMIT e conferir tentativa de rollback, liberação da conexão e próxima operação | tests/publicacao.js |
 
@@ -42,6 +42,6 @@ Os casos acima compartilham testes automatizados. A contagem de casos não repre
 
 1. Em um banco Neon exclusivo de homologação, executar database/neon.sql duas vezes, iniciar o ambiente e confirmar que o catálogo aparece uma vez. Validar reconexão após suspensão do banco e gravação simultânea a partir de duas instâncias.
 2. Em Vercel Preview, confirmar HTTPS, login, logout, cookie seguro, isolamento entre perfis e ausência de segredos nos ativos. Repetir o ciclo completo de pedido, projeto, baixa e estorno.
-3. Usar fotos e vídeo autorizados acima de 6 MiB no Cloudinary. Desligar e restaurar a rede durante a segunda parte. Conferir a retomada, o arquivo final, a exibição no celular e a ocultação do item.
+3. Usar fotos autorizadas em um bucket privado do Neon e vídeo acima de 6 MiB no Cloudinary. Desligar e restaurar a rede durante a segunda parte. Conferir a retomada, o arquivo final, a exibição no celular e a ocultação do item.
 4. Com autorização do destinatário de teste, confirmar o canal externo de contato. O sistema abre o aplicativo e o operador decide enviar.
 5. Conferir restauração de backup em banco separado, política de retenção dos dados, escala e limites de acesso. Registrar a evidência, data e responsável antes de liberar produção.

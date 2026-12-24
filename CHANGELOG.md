@@ -1,5 +1,10 @@
 # Histórico do Studio
 
+## 24/12/2026 · Edição 003
+
+- QA15 e QA16. Imagens novas usam Neon Object Storage privado com envio direto e leitura temporária para conteúdo publicado ou prévia administrativa. Vídeos mantêm o Cloudinary e os links antigos foram preservados. Sem alterações no esquema SQL.
+- Assinaturas do SDK, acesso de rascunho, publicação e ocultação foram verificados localmente com armazenamento simulado. Faltam validação de região, credenciais, CORS e envio real.
+
 ## 24/12/2026 · Edição 002
 
 - QA01 a QA08. Retomada do formulário após queda, proteção de reenvio na mesma janela, trilha administrativa de alterações e recuperação após perda da confirmação.

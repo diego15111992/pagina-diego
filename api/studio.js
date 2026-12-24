@@ -5,7 +5,8 @@ export default async function handler(req, res) {
   const rota = destino.searchParams.get("caminho") || destino.pathname.slice(5);
   if (!/^[a-z]+$/.test(rota))
     return res.status(404).json({ erro: "Rota desconhecida." });
-  req.url = "/api/" + rota;
+  destino.searchParams.delete("caminho");
+  req.url = "/api/" + rota + destino.search;
   try {
     inicio ??= criar({ ...process.env, NODE_ENV: "production" }).catch((e) => {
       inicio = undefined;

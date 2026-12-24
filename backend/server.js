@@ -1,4 +1,5 @@
-﻿import express from "express";
+import { imagens, referencia } from "./imagens.js";
+import express from "express";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
@@ -130,8 +131,17 @@ export async function criar(env) {
     helmet({
       contentSecurityPolicy: {
         directives: {
-          "img-src": ["'self'", "data:", "https://res.cloudinary.com"],
-          "connect-src": ["'self'", "https://api.cloudinary.com"],
+          "img-src": [
+            "'self'",
+            "data:",
+            "https://res.cloudinary.com",
+            "https://*.neon.tech",
+          ],
+          "connect-src": [
+            "'self'",
+            "https://api.cloudinary.com",
+            "https://*.neon.tech",
+          ],
           "media-src": ["'self'", "https://res.cloudinary.com"],
           "upgrade-insecure-requests": prod ? [] : null,
         },
@@ -250,6 +260,7 @@ export async function criar(env) {
     res.json({ eu, clientes, itens, auditoria });
   });
   const imagem = z.union([
+    referencia,
     z.literal(""),
     z
       .string()
@@ -283,7 +294,8 @@ export async function criar(env) {
         .max(700)
         .regex(
           /^https:\/\/res\.cloudinary\.com\/[\w-]+\/(image|video)\/upload\//,
-        ),
+        )
+        .or(referencia),
     }),
   };
   async function atualizar(b, tipo, dados) {
@@ -491,7 +503,16 @@ INSERT INTO studio_itens(tipo,cliente,origem,dados) SELECT 'parcela',cliente,id,
     CLOUDINARY_API_KEY: api,
     CLOUDINARY_API_SECRET: segredo,
   } = env;
+  const enviarImagem = imagens(env, app, q, exigir);
   post("assinatura", "admin", async (b) => {
+    if (b.tipo === "image") {
+      exigir(
+        env.NEON_STORAGE_ENDPOINT,
+        "Configure o Neon Object Storage do Studio.",
+        503,
+      );
+      return enviarImagem(b);
+    }
     exigir(nuvem && api && segredo, "Configure o Cloudinary do Studio.", 503);
     const arquivo = id.parse(b.arquivo);
     const tipo = z.enum(["image", "video"]).parse(b.tipo);

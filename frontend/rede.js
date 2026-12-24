@@ -41,6 +41,35 @@ export async function transferir(envio, progresso) {
   if (!/^(image\/(jpeg|png|webp)|video\/(mp4|webm))$/.test(f.type))
     throw Error("Formato incompatível.");
   const tipo = f.type.startsWith("video/") ? "video" : "image";
+  if (tipo === "image") {
+    const { destino, referencia } = await api("assinatura", {
+      tipo,
+      arquivo,
+      formato: f.type,
+      tamanho: f.size,
+    });
+    let resposta;
+    try {
+      resposta = await fetch(destino, {
+        method: "PUT",
+        body: f,
+        headers: { "Content-Type": f.type },
+        signal: AbortSignal.timeout(90000),
+      });
+    } catch {
+      throw Error(
+        "Envio ao Neon interrompido. Confira a rede e o CORS do bucket e use Retomar.",
+      );
+    }
+    if (!resposta.ok)
+      throw Error(
+        resposta.status === 403
+          ? "O Neon recusou a imagem. Confira as permissões e retome."
+          : "Falha no armazenamento do Neon. Tente novamente.",
+      );
+    progresso(100);
+    return referencia;
+  }
   const { destino, prefixo, campos } = await api("assinatura", {
     arquivo,
     tipo,
