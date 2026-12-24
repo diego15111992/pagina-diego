@@ -1,10 +1,12 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
 import { z } from "zod";
+
 export function operacoes(db, remoto) {
   const contexto = new AsyncLocalStorage();
   const q = async (sql, args = []) =>
     (await (contexto.getStore() || db).query(sql, args)).rows;
+
   async function transacao(fn) {
     if (!remoto) return db.transaction((tx) => contexto.run(tx, fn));
     const conexao = await db.connect();
@@ -20,6 +22,7 @@ export function operacoes(db, remoto) {
       conexao.release();
     }
   }
+
   async function gravar(req, rota, fn) {
     const usuario = req.eu.id;
     const chave = req.get("x-operacao");

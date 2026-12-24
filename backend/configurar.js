@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { createInterface } from "node:readline/promises";
 import { z } from "zod";
+
 const local = new URL("../.env", import.meta.url);
 const modelo = readFileSync(
   new URL("../.env.example", import.meta.url),

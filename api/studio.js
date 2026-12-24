@@ -1,4 +1,5 @@
 import { criar } from "../backend/server.js";
+
 let inicio;
 export default async function handler(req, res) {
   const destino = new URL(req.url, "http://localhost");
