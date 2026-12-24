@@ -1,5 +1,9 @@
 # Histórico do Studio
 
+## 24/12/2026 · Compatibilidade da implantação
+
+- Aceitar URL_DO_BANCO_DE_DADOS e parâmetros S3 do Neon com prefixo AWS_. Preservar a prioridade das variáveis do Studio e a exigência de TLS. Testes de publicação e mídia.
+
 ## 24/12/2026 · Edição 003
 
 - QA15 e QA16. Imagens novas usam Neon Object Storage privado com envio direto e leitura temporária para conteúdo publicado ou prévia administrativa. Vídeos mantêm o Cloudinary e os links antigos foram preservados. Sem alterações no esquema SQL.

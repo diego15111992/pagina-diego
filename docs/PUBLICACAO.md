@@ -23,6 +23,8 @@ Consulte [regiões disponíveis](https://neon.com/docs/storage/overview), [crede
 
 ## Variáveis da Vercel
 
+Também são aceitos URL_DO_BANCO_DE_DADOS e os quatro nomes AWS_ indicados abaixo. Os nomes STUDIO_DATABASE_URL e NEON_STORAGE_ têm prioridade quando preenchidos. Informe NEON_STORAGE_BUCKET separadamente. APP_ENV e CHAVE_SECRETA não são usados pelo Studio.
+
 Em Settings → Environment Variables cadastre os valores no ambiente respectivo. As variáveis são de servidor. Não use prefixo VITE_ nem grave valores no Git. Proteja as credenciais como sensíveis. O arquivo .env.example contém apenas os nomes.
 
 | Variável | Valor esperado |

@@ -16,13 +16,19 @@ test("Produção recusa ambiente incompleto e conexão sem TLS", async () => {
     }),
     /TLS/,
   );
+  await assert.rejects(
+    criar({ NODE_ENV: "production", STUDIO_DATABASE_URL: "", URL_DO_BANCO_DE_DADOS: "postgresql://localhost/studio?sslmode=disable" }),
+    /TLS/,
+  );
   const cfg = JSON.parse(
     readFileSync(new URL("../vercel.json", import.meta.url)),
   );
   assert.ok(cfg.rewrites.some((x) => x.destination.includes("caminho")));
+  const alternativa = process.env.URL_DO_BANCO_DE_DADOS;
   const original = process.env.STUDIO_DATABASE_URL;
   try {
     delete process.env.STUDIO_DATABASE_URL;
+    delete process.env.URL_DO_BANCO_DE_DADOS;
     for (let j = 0; j < 2; j++) {
       const res = {
         setHeader() {},
@@ -44,6 +50,7 @@ test("Produção recusa ambiente incompleto e conexão sem TLS", async () => {
       );
     }
   } finally {
+    if (alternativa !== undefined) process.env.URL_DO_BANCO_DE_DADOS = alternativa;
     if (original !== undefined) process.env.STUDIO_DATABASE_URL = original;
   }
 });
