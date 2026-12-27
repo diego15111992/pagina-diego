@@ -9,9 +9,9 @@ test("Publicação de imagem e vídeo com Neon e Cloudinary simulados", async (t
   const { app, fechar } = await criar({
     MEMORIA: true,
     AWS_ENDPOINT_URL_S3:
-      "https://br-teste.storage.c-1.us-east-2.aws.neon.tech",
+      ' "https://br-teste.storage.c-1.us-east-2.aws.neon.tech"\r\n',
     AWS_REGION: "us-east-2",
-    NEON_STORAGE_BUCKET: "studio-teste",
+    NEON_STORAGE_BUCKET: " studio-teste\n",
     AWS_ACCESS_KEY_ID: "teste",
     AWS_SECRET_ACCESS_KEY: senha,
     ADMIN_EMAIL: email,

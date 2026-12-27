@@ -1,5 +1,11 @@
 # Histórico do Studio
 
+## 27/12/2026 · Imagens do portfólio
+
+- A mensagem de endpoint inválido identifica a variável utilizada. A publicação simulada passou com AWS_ENDPOINT_URL_S3, AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY e NEON_STORAGE_BUCKET.
+- A assinatura de envio e leitura no Neon remove espaços e quebras de linha nas extremidades e aspas externas das configurações. Erros de formato identificam endpoint ou bucket sem mostrar valores.
+- Passaram o teste de publicação simulada em `node tests/midia.js` e as verificações locais com endpoint e bucket inválidos separadamente. Produção pendente de validação.
+
 ## 24/12/2026 · Diagnóstico do erro 503
 
 - QA17. Identificar falhas de inicialização com códigos S01 a S11 e S99. Registrar apenas a causa padronizada no servidor. Três testes de publicação passaram, incluindo sigilo e recomeço após falha.

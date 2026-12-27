@@ -59,7 +59,6 @@ export async function criar(env) {
   env = {
     ...env,
     STUDIO_DATABASE_URL: env.STUDIO_DATABASE_URL || env.URL_DO_BANCO_DE_DADOS,
-    NEON_STORAGE_ENDPOINT: env.NEON_STORAGE_ENDPOINT || env.AWS_ENDPOINT_URL_S3,
     NEON_STORAGE_REGION: env.NEON_STORAGE_REGION || env.AWS_REGION,
     NEON_STORAGE_ACCESS_KEY_ID: env.NEON_STORAGE_ACCESS_KEY_ID || env.AWS_ACCESS_KEY_ID,
     NEON_STORAGE_SECRET_ACCESS_KEY: env.NEON_STORAGE_SECRET_ACCESS_KEY || env.AWS_SECRET_ACCESS_KEY,
@@ -518,14 +517,7 @@ INSERT INTO studio_itens(tipo,cliente,origem,dados) SELECT 'parcela',cliente,id,
   } = env;
   const enviarImagem = imagens(env, app, q, exigir);
   post("assinatura", "admin", async (b) => {
-    if (b.tipo === "image") {
-      exigir(
-        env.NEON_STORAGE_ENDPOINT,
-        "Configure o Neon Object Storage do Studio.",
-        503,
-      );
-      return enviarImagem(b);
-    }
+    if (b.tipo === "image") return enviarImagem(b);
     exigir(nuvem && api && segredo, "Configure o Cloudinary do Studio.", 503);
     const arquivo = id.parse(b.arquivo);
     const tipo = z.enum(["image", "video"]).parse(b.tipo);

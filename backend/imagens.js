@@ -18,14 +18,24 @@ export const referencia = z
     (x) =>
       x.startsWith(prefixo) && nome.safeParse(x.slice(prefixo.length)).success,
   );
+function parametro(valor) {
+  return valor?.trim().replace(/^(['"])(.*)\1$/, "$2").trim();
+}
 export function imagens(env, app, q, exigir) {
   const {
-    NEON_STORAGE_ENDPOINT: endpoint,
-    NEON_STORAGE_REGION: region,
-    NEON_STORAGE_BUCKET: Bucket,
-    NEON_STORAGE_ACCESS_KEY_ID: accessKeyId,
-    NEON_STORAGE_SECRET_ACCESS_KEY: secretAccessKey,
+    NEON_STORAGE_REGION,
+    NEON_STORAGE_BUCKET,
+    NEON_STORAGE_ACCESS_KEY_ID,
+    NEON_STORAGE_SECRET_ACCESS_KEY,
   } = env;
+  const campoEndpoint = parametro(env.NEON_STORAGE_ENDPOINT)
+    ? "NEON_STORAGE_ENDPOINT"
+    : "AWS_ENDPOINT_URL_S3";
+  const endpoint = parametro(env[campoEndpoint]);
+  const region = parametro(NEON_STORAGE_REGION);
+  const Bucket = parametro(NEON_STORAGE_BUCKET);
+  const accessKeyId = parametro(NEON_STORAGE_ACCESS_KEY_ID);
+  const secretAccessKey = parametro(NEON_STORAGE_SECRET_ACCESS_KEY);
   let s3;
   async function assinar(comando, expiresIn) {
     exigir(
@@ -36,8 +46,13 @@ export function imagens(env, app, q, exigir) {
     exigir(
       /^https:\/\/[a-z0-9-]+\.storage\.[a-z0-9.-]+\.neon\.tech\/?$/.test(
         endpoint,
-      ) && /^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(Bucket),
-      "Confira o endpoint e o bucket do Neon.",
+      ),
+      `Confira ${campoEndpoint}. Use a URL HTTPS do Neon Storage sem o nome do bucket.`,
+      503,
+    );
+    exigir(
+      /^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(Bucket),
+      "Confira NEON_STORAGE_BUCKET. Informe apenas o nome do bucket, sem URL ou barras.",
       503,
     );
     s3 ??= new S3Client({
