@@ -3,6 +3,23 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { criar } from "../backend/server.js";
+import { imagens } from "../backend/imagens.js";
+
+test("Upload identifica somente os parâmetros ausentes sem expor valores", async () => {
+  const enviar = imagens({
+    AWS_ENDPOINT_URL_S3: "https://br-teste.storage.c-1.us-east-2.aws.neon.tech",
+    NEON_STORAGE_REGION: "  ",
+    AWS_REGION: "us-east-2",
+    AWS_ACCESS_KEY_ID: "privada",
+    AWS_SECRET_ACCESS_KEY: '""',
+  }, { get() {} }, null, (ok, mensagem) => {
+    if (!ok) throw new Error(mensagem);
+  });
+  await assert.rejects(
+    enviar({ arquivo: randomUUID(), formato: "image/png", tamanho: 10 }),
+    /^Error: Preencha as variáveis do Neon Storage que estão ausentes ou vazias: NEON_STORAGE_BUCKET, NEON_STORAGE_SECRET_ACCESS_KEY ou AWS_SECRET_ACCESS_KEY\.$/,
+  );
+});
 test("Publicação de imagem e vídeo com Neon e Cloudinary simulados", async (t) => {
   const email = "admin@example.test",
     senha = randomUUID();

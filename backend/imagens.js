@@ -22,25 +22,27 @@ function parametro(valor) {
   return valor?.trim().replace(/^(['"])(.*)\1$/, "$2").trim();
 }
 export function imagens(env, app, q, exigir) {
-  const {
-    NEON_STORAGE_REGION,
-    NEON_STORAGE_BUCKET,
-    NEON_STORAGE_ACCESS_KEY_ID,
-    NEON_STORAGE_SECRET_ACCESS_KEY,
-  } = env;
+  const faltantes = [];
+  function ler(principal, alternativa) {
+    const valor = parametro(env[principal]) || (alternativa && parametro(env[alternativa]));
+    if (!valor) faltantes.push([principal, alternativa].filter(Boolean).join(" ou "));
+    return valor;
+  }
   const campoEndpoint = parametro(env.NEON_STORAGE_ENDPOINT)
     ? "NEON_STORAGE_ENDPOINT"
     : "AWS_ENDPOINT_URL_S3";
-  const endpoint = parametro(env[campoEndpoint]);
-  const region = parametro(NEON_STORAGE_REGION);
-  const Bucket = parametro(NEON_STORAGE_BUCKET);
-  const accessKeyId = parametro(NEON_STORAGE_ACCESS_KEY_ID);
-  const secretAccessKey = parametro(NEON_STORAGE_SECRET_ACCESS_KEY);
+  const endpoint = ler("NEON_STORAGE_ENDPOINT", "AWS_ENDPOINT_URL_S3");
+  const region = ler("NEON_STORAGE_REGION", "AWS_REGION");
+  const Bucket = ler("NEON_STORAGE_BUCKET");
+  const accessKeyId = ler("NEON_STORAGE_ACCESS_KEY_ID", "AWS_ACCESS_KEY_ID");
+  const secretAccessKey = ler("NEON_STORAGE_SECRET_ACCESS_KEY", "AWS_SECRET_ACCESS_KEY");
   let s3;
   async function assinar(comando, expiresIn) {
     exigir(
-      endpoint && region && Bucket && accessKeyId && secretAccessKey,
-      "Configure o Neon Object Storage do Studio.",
+      !faltantes.length,
+      comando instanceof PutObjectCommand
+        ? `Preencha as variáveis do Neon Storage que estão ausentes ou vazias: ${faltantes.join(", ")}.`
+        : "Imagem temporariamente indisponível.",
       503,
     );
     exigir(

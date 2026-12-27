@@ -2,6 +2,8 @@
 
 ## 27/12/2026 · Imagens do portfólio
 
+- O envio administrativo lista apenas configurações ausentes ou vazias. O teste de mídia cobre alternativas AWS com campos Neon em branco e sigilo dos valores.
+
 - A mensagem de endpoint inválido identifica a variável utilizada. A publicação simulada passou com AWS_ENDPOINT_URL_S3, AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY e NEON_STORAGE_BUCKET.
 - A assinatura de envio e leitura no Neon remove espaços e quebras de linha nas extremidades e aspas externas das configurações. Erros de formato identificam endpoint ou bucket sem mostrar valores.
 - Passaram o teste de publicação simulada em `node tests/midia.js` e as verificações locais com endpoint e bucket inválidos separadamente. Produção pendente de validação.

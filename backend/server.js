@@ -59,9 +59,6 @@ export async function criar(env) {
   env = {
     ...env,
     STUDIO_DATABASE_URL: env.STUDIO_DATABASE_URL || env.URL_DO_BANCO_DE_DADOS,
-    NEON_STORAGE_REGION: env.NEON_STORAGE_REGION || env.AWS_REGION,
-    NEON_STORAGE_ACCESS_KEY_ID: env.NEON_STORAGE_ACCESS_KEY_ID || env.AWS_ACCESS_KEY_ID,
-    NEON_STORAGE_SECRET_ACCESS_KEY: env.NEON_STORAGE_SECRET_ACCESS_KEY || env.AWS_SECRET_ACCESS_KEY,
   };
   const prod = env.NODE_ENV === "production";
   if (prod && !env.STUDIO_DATABASE_URL)
