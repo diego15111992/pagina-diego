@@ -20,12 +20,11 @@ import {
 import "@fontsource-variable/manrope";
 import "./style.css";
 import { guias } from "./help";
-const dinheiro = (n) =>
-  (n / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+import { Financeiro } from "./Financeiro.jsx";
+import { dinheiro, dia } from "./financeiro.js";
 const hoje = new Date().toLocaleDateString("sv-SE", {
   timeZone: "America/Sao_Paulo",
 });
-const dia = (s) => s.split("-").reverse().join("/");
 import { api, transferir } from "./rede.js";
 function Campo({ n, l, t = "text", v = "", op, livre = false, ...props }) {
   const p = { name: n, required: !livre, defaultValue: v ?? "", ...props };
@@ -222,7 +221,6 @@ function App() {
     [ocupado, travar] = useState(false),
     [aviso, avisar] = useState(""),
     [menu, toggle] = useState(false),
-    [grupo, filtrar] = useState("Todos"),
     [intencao, pedir] = useState(null),
     [filtro, buscar] = useState("");
   async function atualizar() {
@@ -264,7 +262,8 @@ function App() {
   const projetos = lista("projeto"),
     pedidos = lista("pedido"),
     contas = itens.filter((i) => ["conta", "parcela"].includes(i.tipo)),
-    cliente = (i) => clientes.find((x) => x.id === i.cliente);
+    porCliente = new Map(clientes.map((x) => [x.id, x])),
+    cliente = (i) => porCliente.get(i.cliente);
   const painel = admin ? "Visão geral" : "Solicitações";
   function modal(tipo, titulo, item = {}) {
     falha("");
@@ -415,59 +414,7 @@ function App() {
     );
   }
   const vitrine = lista("portfolio").filter((i) => i.dados.ativo);
-  const soma = (arr, fn) => arr.reduce((v, x) => v + fn(x.dados), 0);
-  const caixa = contas.filter(
-    (x) => grupo === "Todos" || x.dados.grupo === grupo,
-  );
-  const selecionadas = (dir) => caixa.filter((x) => x.dados.direcao === dir);
   const saldo = (d) => d.valor - d.pago;
-  function resumo() {
-    return (
-      <>
-        <Campo
-          n="grupo"
-          l="Filtrar finanças"
-          op={["Todos", "Pessoal", "Negócio"]}
-          v={grupo}
-          onChange={(e) => filtrar(e.target.value || "Todos")}
-        />
-        <div className="grid">
-          {["Receber", "Pagar"].map((dir, j) => {
-            const a = selecionadas(dir),
-              total = soma(a, (d) => d.valor),
-              pago = soma(a, (d) => d.pago);
-            return (
-              <article key={dir}>
-                <small>A {dir.toLowerCase()}</small>
-                <h2>{dinheiro(total - pago)}</h2>
-                <progress value={pago} max={total || 1} />
-                <p>
-                  {j ? "Pago" : "Recebido"} · {dinheiro(pago)}
-                </p>
-              </article>
-            );
-          })}
-          <article>
-            <small>Saldo realizado</small>
-            <h2>
-              {dinheiro(
-                soma(caixa, (d) => d.pago * (d.direcao === "Pagar" ? -1 : 1)),
-              )}
-            </h2>
-            <p>
-              Em atraso ·{" "}
-              {dinheiro(
-                soma(
-                  caixa.filter((x) => x.dados.vencimento < hoje),
-                  saldo,
-                ),
-              )}
-            </p>
-          </article>
-        </div>
-      </>
-    );
-  }
   const filtra = (x) =>
     JSON.stringify(x).toLowerCase().includes(filtro.toLowerCase());
   const visualizar = (arr, fn) => {
@@ -674,10 +621,16 @@ function App() {
                   </button>
                 ))}
               </div>
-              {resumo()}
+              <Financeiro
+                compacto
+                contas={contas}
+                cliente={cliente}
+                hoje={hoje}
+              />
             </>
           ) : (
-            aba !== "Identidade" && (
+            aba !== "Identidade" &&
+            aba !== "Financeiro" && (
               <input
                 placeholder="Pesquisar registros"
                 value={filtro}
@@ -808,17 +761,17 @@ function App() {
                 )}
               </>
             ))}
-          {["Financeiro", "Parcelas"].includes(aba) && (
+          {aba === "Financeiro" && admin && (
+            <Financeiro
+              contas={contas}
+              cliente={cliente}
+              hoje={hoje}
+              modal={modal}
+            />
+          )}
+          {aba === "Parcelas" && (
             <>
-              {admin && (
-                <>
-                  {resumo()}
-                  <button onClick={() => modal("conta", "Nova conta")}>
-                    <Plus /> Nova conta
-                  </button>
-                </>
-              )}
-              {visualizar(admin ? caixa : contas, (x, a, c) => (
+              {visualizar(contas, (x, a, c) => (
                 <>
                   <small>
                     {admin ? a.grupo + " · " + a.direcao : "Parcela"} ·{" "}

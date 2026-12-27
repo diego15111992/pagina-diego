@@ -161,7 +161,48 @@ test("Cliente no celular e gestão no desktop com banco descartável", async (t)
     (await dados(a)).itens.filter((i) => i.tipo === "conta").length,
     1,
   );
-  await a.screenshot({ path: "test-results/painel.png" });
+  const painel = a.locator(".fin");
+  await painel.getByLabel("Período").selectOption("Data específica");
+  await painel.locator('input[type="date"]').fill("2099-01-01");
+  await painel.getByText("Despesa privada").waitFor();
+  await painel.getByLabel("Categoria", { exact: true }).selectOption("Pessoal");
+  assert.equal(await painel.locator("details").count(), 1);
+  await click(a, "Limpar filtros");
+  assert.equal(await painel.locator("details").count(), 3);
+  for (const [tipo, ext] of [
+    ["PDF", "pdf"],
+    ["Excel", "xlsx"],
+    ["CSV", "csv"],
+  ]) {
+    const [arquivo] = await Promise.all([
+      a.waitForEvent("download", { timeout: 15000 }),
+      click(a, tipo),
+    ]);
+    assert.ok(arquivo.suggestedFilename().endsWith("." + ext));
+    await arquivo.saveAs("test-results/financeiro." + ext);
+  }
+  await a.getByRole("status").waitFor({ state: "hidden", timeout: 10000 });
+  await painel.scrollIntoViewIfNeeded();
+  await painel.screenshot({ path: "test-results/painel.png" });
+  await a.setViewportSize({ width: 390, height: 844 });
+  await painel.screenshot({ path: "test-results/financeiro-mobile.png" });
+  assert.ok(await painel.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  const despesa = painel
+    .locator("details")
+    .filter({ hasText: "Despesa privada" });
+  await despesa.locator("summary").click();
+  await click(a, "Baixa ou estorno");
+  await preencher(a, { valor: "5.25", forma: "Pix" });
+  await salvar(a);
+  await despesa.getByText(/Baixa · Pix/).waitFor();
+  assert.match(await despesa.locator("summary").innerText(), /6,75/);
+  await click(a, "Baixa ou estorno");
+  await preencher(a, { valor: "5.25", forma: "Pix" });
+  await a.locator("dialog [name=estorno]").check();
+  await salvar(a);
+  await despesa.getByText(/Estorno · Pix/).waitFor();
+  assert.match(await despesa.locator("summary > strong").innerText(), /12,00/);
+  await a.setViewportSize({ width: 1440, height: 930 });
   const itens = (await dados(c)).itens,
     parcelas = itens.filter((x) => x.tipo === "parcela");
   assert.equal(parcelas.length, 2);
@@ -187,6 +228,11 @@ test("Cliente no celular e gestão no desktop com banco descartável", async (t)
   );
   await c.reload();
   await click(c, "Meu painel");
+  await click(c, "Parcelas");
+  assert.equal(await c.locator(".fin").count(), 0);
+  assert.equal(await c.getByRole("button", { name: "Financeiro" }).count(), 0);
+  assert.equal(await c.getByText("Despesa privada").count(), 0);
+  await cabe(c);
   await click(c, "Projetos");
   await c.getByText(/Em desenvolvimento/).waitFor();
   await cabe(c);
@@ -227,10 +273,24 @@ test("Cliente no celular e gestão no desktop com banco descartável", async (t)
   );
   assert.equal(
     (
-      await post(a, "assinatura", { arquivo: randomUUID(), tipo: "image" })
+      await post(a, "assinatura", {
+        arquivo: randomUUID(),
+        tipo: "image",
+        formato: "image/png",
+        tamanho: 100,
+      })
     ).status(),
     503,
   );
+  await click(a, "Portfólio");
+  await click(a, "Nova publicação");
+  await preencher(a, {
+    nome: "Teste sem mídia",
+    descricao: "Verificar preenchimento",
+  });
+  await click(a, "Salvar");
+  await a.getByText("Envie uma foto ou um vídeo.").waitFor();
+  await a.keyboard.press("Escape");
   await click(a, "Serviços");
   await click(a, "Nova publicação");
   await preencher(a, {

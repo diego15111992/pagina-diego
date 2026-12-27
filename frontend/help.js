@@ -58,6 +58,13 @@ export const guias = [
     "Como lançar contas pessoais, receber e estornar?",
     "No Financeiro, use Nova conta. Escolha Pessoal ou Negócio e Pagar ou Receber. As parcelas de projetos já aparecem em Negócio.",
     "Em Baixa ou estorno, informe o valor efetivo e a forma. Marque estorno para desfazer total ou parcialmente uma baixa. Confira o histórico.",
-    "Filtre por categoria para ver totais separados. A aba Auditoria mostra as últimas 100 alterações de negócio confirmadas, com autor e data.",
+    "Na lista de contas, abra a descrição para consultar as baixas. A aba Auditoria mostra as últimas 100 alterações de negócio confirmadas, com autor e data.",
+  ],
+  [
+    1,
+    "Como analisar e exportar o financeiro?",
+    "Escolha uma data específica ou um intervalo de vencimentos. Os dois extremos entram no cálculo. Combine categoria, operação, situação e pesquisa. Em aberto inclui as vencidas. Limpar filtros restaura todas as contas.",
+    "O saldo previsto considera os valores integrais a receber menos os valores a pagar. O realizado considera as baixas descontados os estornos. O gráfico agrupa ambos pelo mês do vencimento, mesmo quando o pagamento ocorreu em outro mês.",
+    "PDF e Excel incluem resumos e contas. CSV contém as contas filtradas. Os arquivos são gerados no navegador.",
   ],
 ];

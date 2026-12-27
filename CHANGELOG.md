@@ -1,5 +1,12 @@
 # Histórico do Studio
 
+## 27/12/2026 · Painel financeiro
+
+- A administração analisa contas e parcelas por vencimento, incluindo os dois limites do intervalo. A evolução mensal reúne valores previstos e liquidados por mês de vencimento. O saldo em aberto desconta baixas e considera estornos. O atraso exclui vencimentos de hoje.
+- Filtros combináveis, pesquisa, limpeza, resumo por categoria e histórico expansível. PDF e Excel incluem análises e contas. CSV leva os lançamentos filtrados. Exportação local no navegador, sem alteração do banco ou do acesso de clientes.
+- A lista mostra 25 registros por página. Os indicadores e arquivos continuam usando toda a seleção. O ensaio com 2.000 lançamentos fictícios e 500 clientes motivou a paginação, o índice de clientes, o ajuste de valores grandes e o contraste da aba ativa.
+- Testes em Chrome com larguras de 320, 360, 390, 768, 1024 e 1440 pixels, navegação por teclado, intervalos inválidos, filtros vazios, baixa parcial, estorno, isolamento de clientes e downloads nos três formatos. O CSV de volume contém 2.000 registros. O teste de armazenamento ausente passou a enviar formato e tamanho válidos para alcançar a validação de configuração.
+
 ## 27/12/2026 · Imagens do portfólio
 
 - O envio administrativo lista apenas configurações ausentes ou vazias. O teste de mídia cobre alternativas AWS com campos Neon em branco e sigilo dos valores.

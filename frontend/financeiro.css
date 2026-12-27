@@ -1,0 +1,343 @@
+.fin {
+  --verde: #51dfbe;
+  --laranja: #ffa77e;
+  --muted: #a9bbd3;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.fin h2 {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+.fin p,
+.fin-numeros span,
+.fin-registro summary span span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.fin p[role="alert"] {
+  color: var(--laranja);
+}
+.fin-flex,
+.fin-acoes,
+.fin-detalhe,
+.fin-legenda {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.fin-acoes,
+.fin-legenda {
+  justify-content: flex-start;
+}
+.fin-flex > label,
+.fin-flex > select {
+  width: auto;
+}
+.fin button,
+.fin select,
+.fin input {
+  padding: 8px 12px;
+  min-height: 40px;
+}
+.fin .fin-limpar {
+  border: none;
+  background: none;
+  color: var(--cor);
+  padding: 0;
+}
+.fin-bloco {
+  background: linear-gradient(130deg, #101f34, #0b1629);
+  border: 1px solid #24374e;
+  border-radius: 17px;
+  padding: 20px;
+  min-width: 0;
+}
+.fin-filtros {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.fin-filtros label {
+  flex: 1 1 150px;
+  font-size: 13px;
+  min-width: 0;
+}
+.fin-filtros label:last-child {
+  flex: 1.5 1 220px;
+}
+.fin-numeros,
+.fin-analise {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.fin .entrada {
+  --tom: var(--verde);
+}
+.fin .saida {
+  --tom: var(--laranja);
+}
+.fin .saldo {
+  --tom: #8ab9ff;
+}
+.fin .atraso {
+  --tom: #ff8398;
+}
+.fin-numeros svg {
+  width: 33px;
+  height: 33px;
+  padding: 6px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tom) 12%, transparent);
+  color: var(--tom);
+}
+.fin-numeros .fin-bloco {
+  container-type: inline-size;
+}
+.fin-numeros b[data-longo] {
+  font-size: clamp(15px, 8.3cqw, 26px);
+}
+.fin-numeros:has(b[data-longo]) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 1fr));
+}
+.fin-numeros b {
+  display: block;
+  font-size: clamp(20px, 2vw, 28px);
+  letter-spacing: -0.04em;
+  margin: 8px 0 4px;
+  overflow-wrap: anywhere;
+}
+.fin-analise {
+  grid-template-columns: 1.45fr 1fr;
+}
+.fin-analise p {
+  margin: 5px 0 14px;
+}
+.fin-legenda {
+  gap: 20px;
+  font-size: 13px;
+}
+.fin-legenda span:before {
+  display: inline-block;
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--tom);
+  margin-right: 7px;
+}
+.fin-grafico {
+  max-height: 305px;
+  overflow: auto;
+  margin-top: 12px;
+}
+.fin-grafico > div {
+  display: grid;
+  grid-template-columns: 66px 1fr;
+  gap: 5px;
+  padding: 12px 4px;
+  border-top: 1px solid #233651;
+  font-size: 12px;
+}
+.fin-grafico strong {
+  grid-row: span 2;
+  align-self: center;
+}
+.fin-grafico > div > div {
+  display: grid;
+  grid-template-columns: 1fr minmax(105px, auto);
+  text-align: right;
+  align-items: center;
+  color: var(--tom);
+  gap: 8px;
+}
+.fin-grafico > div > div > div,
+.fin-faixa {
+  height: 9px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #21334b;
+}
+.fin-grafico > div > div > div > div {
+  height: 100%;
+  background: var(--tom);
+  border-radius: 4px;
+}
+.fin .fin-categoria {
+  display: block;
+  width: 100%;
+  background: #07132688;
+  margin-top: 10px;
+  text-align: left;
+  font-size: 13px;
+}
+.fin-faixa {
+  display: flex;
+  margin: 10px 0;
+}
+.fin-faixa span:first-child {
+  background: var(--verde);
+}
+.fin-faixa span:last-child {
+  background: var(--laranja);
+}
+.fin-categoria .entrada,
+.fin-categoria .saida,
+.fin-registro .entrada,
+.fin-registro .saida {
+  color: var(--tom);
+}
+.fin-cabecalho,
+.fin-registro summary {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 1fr 0.9fr 1fr 1fr 20px;
+  gap: 10px;
+  align-items: center;
+  padding: 15px 6px;
+}
+.fin-cabecalho {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 10px;
+}
+.fin-paginas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0;
+}
+.fin-bloco {
+  overflow-wrap: anywhere;
+}
+.fin-registro {
+  border-top: 1px solid #263950;
+  overflow-wrap: anywhere;
+  padding: 0;
+}
+.fin-registro summary {
+  color: #e6efff;
+}
+.fin-registro summary svg {
+  color: var(--muted);
+}
+.fin-registro summary:hover,
+.fin-registro[open] {
+  background: #14263d;
+}
+.fin-registro summary span span {
+  display: block;
+  font-weight: 500;
+}
+.fin-registro[open] svg {
+  transform: rotate(180deg);
+}
+.fin-estado {
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 12px;
+  background: #203958;
+  color: #b4d6ff;
+  justify-self: start;
+}
+.fin-estado.Vencida {
+  background: #412437;
+  color: #ffa5b2;
+}
+.fin-estado.Quitada {
+  background: #113e3b;
+  color: var(--verde);
+}
+.fin-detalhe {
+  padding: 8px 12px 18px;
+}
+@media (max-width: 950px) {
+  .fin-numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fin-analise {
+    grid-template-columns: 100%;
+  }
+}
+@media (max-width: 760px) {
+  .fin-cabecalho {
+    display: none;
+  }
+  .fin-registro summary {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+    font-size: 13px;
+  }
+  .fin-registro summary > span:first-child {
+    grid-column: span 2;
+  }
+  .fin-registro summary svg {
+    display: none;
+  }
+  .fin-registro summary > span:nth-child(4):before {
+    content: "Valor ";
+  }
+  .fin-registro summary > strong:before {
+    content: "Aberto ";
+  }
+  .fin-bloco {
+    padding: 14px;
+  }
+  .fin-numeros {
+    gap: 8px;
+  }
+  .fin-numeros .fin-flex {
+    gap: 3px;
+    font-size: 13px;
+  }
+  .fin-numeros svg {
+    width: 23px;
+    height: 23px;
+    padding: 3px;
+  }
+  .fin-numeros b {
+    font-size: 17px;
+  }
+  .fin-acoes {
+    gap: 6px;
+  }
+  .fin-acoes button {
+    padding: 7px;
+    font-size: 13px;
+  }
+  .fin-filtros label {
+    flex-basis: 130px;
+  }
+  .fin-filtros select,
+  .fin-filtros input {
+    font-size: 16px;
+    min-width: 0;
+  }
+  .fin-acoes > strong {
+    width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .fin-numeros:has(.fin-bloco b[data-longo]) {
+    grid-template-columns: 100%;
+  }
+  .fin-grafico > div > div {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .fin-grafico > div > div > div {
+    grid-row: 2;
+  }
+  .fin-paginas button {
+    padding: 6px;
+    font-size: 13px;
+  }
+}

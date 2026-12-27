@@ -206,7 +206,8 @@ footer {
 }
 .primario,
 .primario:hover,
-.ativo {
+.ativo,
+.tabs button.ativo:hover {
   background: var(--cor);
   color: #041427;
   border-color: transparent;
